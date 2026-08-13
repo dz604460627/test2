@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI赋能跨境电商选品思辨课堂</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        main: '#0F3460',
+                        assist: '#29C5F6',
+                        support: '#29C5F6',
+                        oppose: '#f97316',
+                        neutral: '#9ca3af',
+                        ocean: '#051220',
+                        oceanLight: '#0F3460'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .content-auto { content-visibility: auto; }
+        .card-shadow { box-shadow: 0 2px 10px rgba(15, 52, 96, 0.12); }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .glass {
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(16px);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #29C5F6 0%, #ffffff 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .hero-glow {
+            box-shadow: 0 0 60px rgba(41, 197, 246, 0.35);
+        }
+        body {
+            font-family: system-ui, "Microsoft YaHei", sans-serif;
+            background:
+                radial-gradient(circle at 12% 8%, rgba(41, 197, 246, 0.12) 0%, transparent 28%),
+                radial-gradient(circle at 88% 12%, rgba(15, 52, 96, 0.18) 0%, transparent 32%),
+                linear-gradient(180deg, #051220 0%, #0F3460 48%, #0a1f33 100%);
+            color: #e7e9ed;
+        }
+        .bg-canvas {
+            position: fixed;
+            inset: 0;
+            z-index: -3;
+            overflow: hidden;
+        }
+        .trade-route {
+            position: absolute;
+            width: 180px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(41, 197, 246, 0.75), transparent);
+            filter: drop-shadow(0 0 8px rgba(41, 197, 246, 0.45));
+            animation: routeFlow 9s infinite ease-in-out;
+        }
+        .trade-route:nth-child(1) { top: 10%; left: 8%; animation-delay: 0s; }
+        .trade-route:nth-child(2) { top: 22%; left: 28%; animation-delay: 1.4s; }
+        .trade-route:nth-child(3) { top: 34%; left: 6%; animation-delay: 2.8s; }
+        .trade-route:nth-child(4) { top: 48%; left: 22%; animation-delay: 4.2s; }
+        .trade-route:nth-child(5) { top: 62%; left: 10%; animation-delay: 5.6s; }
+        .trade-route:nth-child(6) { top: 76%; left: 26%; animation-delay: 0.8s; }
+        .trade-route:nth-child(7) { top: 14%; right: 12%; animation-delay: 2.2s; }
+        .trade-route:nth-child(8) { top: 30%; right: 8%; animation-delay: 3.6s; }
+        .trade-route:nth-child(9) { top: 52%; right: 18%; animation-delay: 5.0s; }
+        .trade-route:nth-child(10) { top: 68%; right: 10%; animation-delay: 6.4s; }
+        @keyframes routeFlow {
+            0% { transform: translateX(-40px) scaleX(0); opacity: 0; }
+            18% { transform: translateX(0) scaleX(1); opacity: 1; }
+            82% { transform: translateX(0) scaleX(1); opacity: 1; }
+            100% { transform: translateX(40px) scaleX(0); opacity: 0; }
+        }
+        .node {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: rgba(41, 197, 246, 0.9);
+            border-radius: 50%;
+            box-shadow: 0 0 12px rgba(41, 197, 246, 0.8);
+            animation: nodePulse 5s infinite ease-in-out;
+        }
+        .node:nth-child(11) { top: 18%; left: 22%; animation-delay: 0s; }
+        .node:nth-child(12) { top: 32%; left: 58%; animation-delay: 1s; }
+        .node:nth-child(13) { top: 46%; left: 38%; animation-delay: 2s; }
+        .node:nth-child(14) { top: 64%; left: 72%; animation-delay: 3s; }
+        .node:nth-child(15) { top: 78%; left: 28%; animation-delay: 4s; }
+        .node:nth-child(16) { top: 10%; left: 78%; animation-delay: 1.5s; }
+        .node:nth-child(17) { top: 42%; left: 12%; animation-delay: 2.5s; }
+        .node:nth-child(18) { top: 70%; left: 52%; animation-delay: 3.5s; }
+        @keyframes nodePulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.6); opacity: 1; }
+        }
+        .grid-perspective {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(to right, rgba(41, 197, 246, 0.06) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(41, 197, 246, 0.06) 1px, transparent 1px);
+            background-size: 60px 60px;
+            transform: perspective(1000px) rotateX(60deg) translateY(30%) translateZ(-80px);
+            transform-origin: center top;
+            mask-image: linear-gradient(to bottom, transparent, black 15%, black 85%, transparent);
+        }
+        .light-band {
+            position: absolute;
+            width: 120%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(41, 197, 246, 0.6), transparent);
+            opacity: 0.6;
+            filter: blur(2px);
+            animation: lightBand 12s infinite ease-in-out;
+        }
+        .light-band:nth-child(20) { top: 25%; animation-delay: 0s; }
+        .light-band:nth-child(21) { top: 45%; animation-delay: 4s; }
+        .light-band:nth-child(22) { top: 65%; animation-delay: 8s; }
+        @keyframes lightBand {
+            0% { transform: translateX(-10%); }
+            50% { transform: translateX(10%); }
+            100% { transform: translateX(-10%); }
+        }
+        .cursor-glow {
+            position: absolute;
+            width: 420px;
+            height: 420px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(41, 197, 246, 0.18), transparent 45%);
+            pointer-events: none;
+            filter: blur(35px);
+            opacity: 0.6;
+            transition: opacity 0.3s ease;
+        }
+        .nav-link {
+            position: relative;
+        }
+        .nav-link::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -4px;
+            width: 0;
+            height: 2px;
+            background: #29C5F6;
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        .btn-primary {
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-primary::before {
+            content: "";
+            position: absolute;
+            left: -100%;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+            transition: left 0.5s ease;
+        }
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+        .feature-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .feature-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 10px 30px rgba(41, 197, 246, 0.15);
+        }
+        .fade-in-section {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease;
+        }
+        .fade-in-section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        /* 悬浮智能体面板 */
+        .agent-float-btn {
+            position: fixed;
+            right: 28px;
+            bottom: 28px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #29C5F6, #0F3460);
+            box-shadow: 0 4px 20px rgba(41, 197, 246, 0.4);
+            z-index: 99999 !important;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+        .agent-float-btn:hover {
+            transform: scale(1.08);
+            box-shadow: 0 6px 26px rgba(41, 197, 246, 0.55);
+        }
+        .agent-panel {
+            position: fixed;
+            right: 28px;
+            bottom: 100px;
+            width: 460px;
+            height: 620px;
+            min-width: 360px;
+            min-height: 420px;
+            border-radius: 18px;
+            z-index: 99998 !important;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            background: #ffffff !important;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            box-sizing: border-box;
+            resize: both;
+            overflow: auto;
+        }
+        .agent-panel.open {
+            display: flex;
+        }
+        .agent-header {
+            background: #0F3460;
+            color: white;
+            padding: 14px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: move;
+            user-select: none;
+            flex-shrink: 0;
+        }
+        /* 关键：iframe裁剪容器，隐藏内部顶部导航栏 */
+        .iframe-wrap {
+            flex: 1;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            position: relative;
+        }
+        #iframeBox {
+            width: 100%;
+            height: calc(100% + 80px);
+            border: none;
+            margin-top: -80px;
+            display: block;
+        }
+        /* 拖拽时屏蔽iframe交互 */
+        .agent-panel.dragging #iframeBox {
+            pointer-events: none !important;
+        }
+        @media(max-width: 640px) {
+            .agent-panel {
+                width: calc(100% - 32px);
+                right: 16px;
+                bottom: 90px;
+                height: 460px;
+                resize: none;
+            }
+            .agent-float-btn {
+                right: 16px;
+                bottom: 16px;
+                width: 52px;
+            }
+            #iframeBox {
+                height: calc(100% + 48px);
+                margin-top: -48px;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- 动态背景层 -->
+<div class="bg-canvas">
+    <div class="trade-route"></div>
+    <div class="trade-route"></div>
+    <div class="trade-route"></div>
+    <div class="trade-route"></div>
+    <div class="trade-route"></div>
+    <div class="trade-route"></div>
+    <div class="trade-route"></div>
+    <div class="trade-route"></div>
+    <div class="trade-route"></div>
+    <div class="trade-route"></div>
+    <div class="node"></div>
+    <div class="node"></div>
+    <div class="node"></div>
+    <div class="node"></div>
+    <div class="node"></div>
+    <div class="node"></div>
+    <div class="node"></div>
+    <div class="node"></div>
+    <div class="grid-perspective"></div>
+    <div class="light-band"></div>
+    <div class="light-band"></div>
+    <div class="light-band"></div>
+    <div class="cursor-glow" id="cursorGlow"></div>
+</div>
+<div class="relative z-10 min-h-screen flex flex-col">
+    <!-- 顶部导航 -->
+    <header class="glass px-6 py-4 flex items-center justify-between shadow-sm">
+        <div class="flex items-center gap-3">
+            <i class="fa fa-globe text-assist text-2xl"></i>
+            <h1 class="text-[clamp(1.2rem,2vw,1.8rem)] font-bold">AI赋能跨境电商选品思辨课堂</h1>
+        </div>
+        <nav class="hidden md:flex items-center gap-6 text-sm">
+            <a href="#hero" class="nav-link hover:text-assist transition">首页</a>
+            <a href="#course" class="nav-link hover:text-assist transition">课程主旨</a>
+            <a href="#features" class="nav-link hover:text-assist transition">课堂功能</a>
+            <a href="#topics" class="nav-link hover:text-assist transition">思辨议题</a>
+            <a href="#teacher" class="nav-link hover:text-assist transition">教师入口</a>
+        </nav>
+        <button class="md:hidden text-white text-xl">
+            <i class="fa fa-bars"></i>
+        </button>
+    </header>
+    <!-- Hero 主页首屏 -->
+    <section id="hero" class="flex-1 flex items-center justify-center px-6 py-16">
+        <div class="max-w-5xl w-full">
+            <div class="glass-card rounded-2xl p-8 md:p-12 hero-glow">
+                <div class="text-center mb-8">
+                    <div class="inline-flex items-center gap-2 bg-main/80 text-white px-4 py-1.5 rounded-full text-sm mb-6">
+                        <i class="fa fa-robot"></i>
+                        <span>AI · 跨境电商 · 选品思辨</span>
+                    </div>
+                    <h2 class="text-[clamp(1.8rem,3.5vw,2.8rem)] font-bold text-main leading-tight mb-4">
+                        AI赋能跨境电商选品思辨课堂
+                    </h2>
+                    <p class="text-[clamp(1rem,1.8vw,1.25rem)] text-slate-600 max-w-3xl mx-auto leading-relaxed">
+                        让学生在真实跨境商务场景中理解AI选品的价值、边界与风险，通过观点提交、立场碰撞、数据证据与课堂讨论，形成更完整的跨境电商决策思维。
+                    </p>
+                </div>
+                <div class="grid md:grid-cols-3 gap-6 mb-8">
+                    <div class="feature-card bg-slate-50 rounded-xl p-5 border border-slate-200">
+                        <div class="w-10 h-10 rounded-lg bg-assist/10 text-assist flex items-center justify-center mb-4">
+                            <i class="fa fa-lightbulb-o text-xl"></i>
+                        </div>
+                        <h3 class="font-bold text-main mb-2">观点提交</h3>
+                        <p class="text-sm text-slate-600">小组可选择支持、审慎质疑或中立立场，并提交选品思辨观点。</p>
+                    </div>
+                    <div class="feature-card bg-slate-50 rounded-xl p-5 border border-slate-200">
+                        <div class="w-10 rounded-lg bg-assist/10 text-assist flex items-center justify-center mb-4">
+                            <i class="fa fa-comments text-xl"></i>
+                        </div>
+                        <h3 class="font-bold text-main mb-2">观点墙</h3>
+                        <p class="text-sm text-slate-600">所有观点实时展示，支持筛选、拖拽整理，便于课堂复盘。</p>
+                    </div>
+                    <div class="feature-card bg-slate-50 rounded-xl p-5 border border-slate-200">
+                        <div class="w-10 h-10 rounded-lg bg-assist/10 text-assist flex items-center justify-center mb-4">
+                            <i class="fa fa-line-chart text-xl"></i>
+                        </div>
+                        <h3 class="font-bold text-main mb-2">AI辅助分析</h3>
+                        <p class="text-sm text-slate-600">借助智能体补充选品风险、市场证据和思辨角度，提升论证质量。</p>
+                    </div>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <a href="#course" class="btn-primary bg-main hover:bg-main/90 text-white px-6 py-3 rounded-lg font-medium transition text-center">
+                        <i class="fa fa-play-circle mr-2"></i>进入课堂主页
+                    </a>
+                    <a href="#teacher" class="bg-white border border-main text-main hover:bg-main/5 px-6 py-3 rounded-lg font-medium transition text-center">
+                        <i class="fa fa-cog mr-2"></i>教师控制台
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- 课程主旨 -->
+    <section id="course" class="px-6 py-16 fade-in-section">
+        <div class="max-w-4xl mx-auto">
+            <div class="text-center mb-10">
+                <h3 class="text-[clamp(1.5rem,3vw,2.2rem)] font-bold gradient-text mb-3">课程主旨</h3>
+                <p class="text-slate-300 max-w-2xl mx-auto">从“AI能不能选品”走向“AI如何辅助选品决策”</p>
+            </div>
+            <div class="glass-card rounded-xl p-6 md:p-8">
+                <div class="space-y-6">
+                    <div class="flex gap-4 items-start">
+                        <div class="w-8 h-8 rounded-full bg-assist text-white flex items-center justify-center flex-shrink-0 mt-1">
+                            <i class="fa fa-check"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-main text-lg mb-1">理解AI选品工具的价值</h4>
+                            <p class="text-slate-600 text-sm md:text-base">学生需要认识AI在关键词挖掘、销量趋势、竞品分析、需求预测等方面的效率优势。</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4 items-start">
+                        <div class="w-8 h-8 rounded-full bg-assist text-white flex items-center justify-center flex-shrink-0 mt-1">
+                            <i class="fa fa-check"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-main text-lg mb-1">识别AI选品的边界与风险</h4>
+                            <p class="text-slate-600 text-sm md:text-base">数据滞后、文化差异、合规风险、知识产权、供应链不确定性，都是跨境电商不可忽视的决策因素。</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4 items-start">
+                        <div class="w-8 h-8 rounded-full bg-assist text-white flex items-center justify-center flex-shrink-0 mt-1">
+                            <i class="fa fa-check"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-main text-lg mb-1">形成人机协同的选品思维</h4>
+                            <p class="text-slate-600 text-sm md:text-base">最终目标不是让学生迷信AI，而是学会用AI提供证据，用人工完成判断、校验和决策。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- 课堂功能 -->
+    <section id="features" class="px-6 py-16 fade-in-section">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-10">
+                <h3 class="text-[clamp(1.5rem,3vw,2.2rem)] font-bold gradient-text mb-3">课堂交互功能</h3>
+                <p class="text-slate-300 max-w-2xl mx-auto">围绕跨境电商选品流程设计，兼顾教师组织与学生参与。</p>
+            </div>
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="feature-card glass-card rounded-xl p-6">
+                    <i class="fa fa-file-text-o text-assist text-2xl mb-4"></i>
+                    <h4 class="font-bold text-main mb-2">议题展示</h4>
+                    <p class="text-sm text-slate-600">教师可设置辩论题目、背景资料，快速带入思辨场景。</p>
+                </div>
+                <div class="feature-card glass-card rounded-xl p-6">
+                    <i class="fa fa-pencil-square-o text-assist text-2xl mb-4"></i>
+                    <h4 class="font-bold text-main mb-2">观点提交</h4>
+                    <p class="text-sm text-slate-600">小组选择立场提交思辨观点。</p>
+                </div>
+                <div class="feature-card glass-card rounded-xl p-6">
+                    <i class="fa fa-thumbs-o-up text-assist text-2xl mb-4"></i>
+                    <h4 class="font-bold text-main mb-2">点赞互动</h4>
+                    <p class="text-sm text-slate-600">直观展示各观点认可度。</p>
+                </div>
+                <div class="feature-card glass-card rounded-xl p-6">
+                    <i class="fa fa-filter text-assist text-2xl mb-4"></i>
+                    <h4 class="font-bold text-main mb-2">立场筛选</h4>
+                    <p class="text-sm text-slate-600">快速区分支持/质疑/中立观点。</p>
+                </div>
+                <div class="feature-card glass-card rounded-xl p-6">
+                    <i class="fa fa-arrows text-assist text-2xl mb-4"></i>
+                    <h4 class="font-bold text-main mb-2">拖拽归类</h4>
+                    <p class="text-sm text-slate-600">课堂复盘整理共识分歧。</p>
+                </div>
+                <div class="feature-card glass-card rounded-xl p-6">
+                    <i class="fa fa-robot text-assist text-2xl mb-4"></i>
+                    <h4 class="font-bold text-main mb-2">智能体辅助</h4>
+                    <p class="text-sm text-slate-600">补充论据、梳理表达思路。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- 思辨议题 -->
+    <section id="topics" class="px-6 py-16 fade-in-section">
+        <div class="max-w-4xl mx-auto">
+            <div class="text-center mb-10">
+                <h3 class="text-[clamp(1.5rem,3vw,2.2rem)] font-bold gradient-text mb-3">思辨议题</h3>
+                <p class="text-slate-300 max-w-2xl mx-auto">围绕AI与跨境选品核心矛盾展开讨论。</p>
+            </div>
+            <div class="space-y-5">
+                <div class="feature-card glass-card rounded-xl p-6">
+                    <div class="flex items-center gap-2 mb-3">
+                        <i class="fa fa-question-circle text-assist text-xl"></i>
+                        <h4 class="font-bold text-main">议题1：AI能否替代人类完成跨境电商最终选品决策？</h4>
+                    </div>
+                    <p class="text-sm text-slate-600">AI擅长数据统计，但文化、合规、供应链依赖人工判断。</p>
+                </div>
+                <div class="feature-card glass-card rounded-xl p-6">
+                    <div class="flex items-center gap-2 mb-3">
+                        <i class="fa fa-question-circle text-assist text-xl"></i>
+                        <h4 class="font-bold text-main">议题2：大规模AI选品是否加剧产品同质化内卷？</h4>
+                    </div>
+                    <p class="text-sm text-slate-600">大量卖家共用同类AI模型会涌向同款潜力商品。</p>
+                </div>
+                <div class="feature-card glass-card rounded-xl p-6">
+                    <div class="flex items-center gap-2 mb-3">
+                        <i class="fa fa-question-circle text-xl text-assist"></i>
+                        <h4 class="font-bold text-main">议题3：中小卖家AI选品有哪些隐藏风险？</h4>
+                    </div>
+                    <p class="text-sm text-slate-600">数据滞后、知识产权、平台规则变动等隐患。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- 教师入口 -->
+    <section id="teacher" class="px-6 py-16 fade-in-section">
+        <div class="max-w-4xl mx-auto">
+            <div class="glass-card rounded-xl p-8 md:p-10">
+                <div class="text-center mb-8">
+                    <h3 class="text-[clamp(1.5rem,3vw,2.2rem)] font-bold text-main mb-3">教师控制台</h3>
+                    <p class="text-slate-600">管理议题、计时、导出课堂观点。</p>
+                </div>
+                <div class="grid md:grid-cols-2 gap-6 mb-6">
+                    <div class="bg-slate-50 rounded-lg p-5 border border-slate-200">
+                        <h4 class="font-bold text-main mb-2"><i class="fa fa-list-ul text-assist mr-2"></i>议题管理</h4>
+                        <p class="text-sm text-slate-600">切换课堂讨论主题。</p>
+                    </div>
+                    <div class="bg-slate-50 rounded-lg p-5 border border-slate-200">
+                        <h4 class="font-bold text-main mb-2"><i class="fa fa-clock-o text-assist mr-2"></i>讨论计时</h4>
+                        <p class="text-sm text-slate-600">控制小组思辨时长。</p>
+                    </div>
+                    <div class="bg-slate-50 rounded-lg p-5 border border-slate-200">
+                        <h4 class="font-bold text-main mb-2"><i class="fa fa-download text-assist mr-2"></i>观点导出</h4>
+                        <p class="text-sm text-slate-600">课后汇总教学记录。</p>
+                    </div>
+                    <div class="bg-slate-50 rounded-lg p-5 border border-slate-200">
+                        <h4 class="font-bold text-main mb-2"><i class="fa fa-robot text-assist mr-2"></i>智能体辅助</h4>
+                        <p class="text-sm text-slate-600">学生实时AI思辨辅助。</p>
+                    </div>
+                </div>
+                <div class="text-center">
+                    <button class="btn-primary bg-main hover:bg-main/90 text-white px-6 py-3 rounded-lg font-medium transition">
+                        <i class="fa fa-cog mr-2"></i>进入教师控制台
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- 底部 -->
+    <footer class="glass px-6 py-4 text-center text-sm text-slate-400 mt-8">
+        © 2026 AI赋能跨境电商选品思辨课堂 · 课堂教学演示系统
+    </footer>
+</div>
+<!-- 右下角悬浮按钮 -->
+<div class="agent-float-btn" id="agentBtn">
+    <i class="fa fa-robot text-white text-2xl"></i>
+</div>
+<div class="agent-panel" id="agentPanel">
+    <!-- 外层深蓝色标题栏【保留】 -->
+    <div class="agent-header">
+        <span class="font-bold">扣子智能体｜跨境选品思辨助手</span>
+        <span id="closeAgent" class="cursor-pointer text-lg">&times;</span>
+    </div>
+    <!-- iframe裁剪容器，向上偏移隐藏内部导航 -->
+    <div class="iframe-wrap">
+        <iframe id="iframeBox" 
+            src="https://code.coze.cn/web-sdk/7671540932596170761"
+            sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox"
+            frameborder="0">
+        </iframe>
+    </div>
+</div>
+<script>
+// 鼠标跟随光晕
+const cursorGlow = document.getElementById("cursorGlow");
+window.addEventListener("mousemove", (e) => {
+    const x = e.clientX - 210;
+    const y = e.clientY - 210;
+    cursorGlow.style.transform = `translate(${x}px, ${y}px)`;
+});
+// 滚动动画
+const fadeInSections = document.querySelectorAll(".fade-in-section");
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add("visible");
+    });
+}, { threshold: 0.1 });
+fadeInSections.forEach(s => observer.observe(s));
+// 平滑滚动
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener("click", e => {
+        e.preventDefault();
+        const t = document.querySelector(anchor.getAttribute("href"));
+        if(t) t.scrollIntoView({behavior:"smooth"});
+    });
+});
+// 弹窗控制
+const agentBtn = document.getElementById("agentBtn");
+const agentPanel = document.getElementById("agentPanel");
+const closeAgent = document.getElementById("closeAgent");
+const agentHeader = document.querySelector(".agent-header");
+agentBtn.addEventListener("click", ()=>{
+    agentPanel.classList.toggle("open");
+});
+closeAgent.addEventListener("click", ()=>{
+    agentPanel.classList.remove("open");
+});
+// 标题栏拖拽逻辑
+let dragState = {isDrag:false,startX:0,startY:0,initL:0,initT:0};
+agentHeader.addEventListener("mousedown", e=>{
+    dragState.isDrag = true;
+    agentPanel.classList.add("dragging");
+    dragState.startX = e.clientX;
+    dragState.startY = e.clientY;
+    const rect = agentPanel.getBoundingClientRect();
+    dragState.initL = rect.left;
+    dragState.initT = rect.top;
+    agentPanel.style.right = "auto";
+    agentPanel.style.bottom = "auto";
+    agentPanel.style.left = rect.left + "px";
+    agentPanel.style.top = rect.top + "px";
+    e.preventDefault();
+});
+document.addEventListener("mousemove", e=>{
+    if(!dragState.isDrag) return;
+    const dx = e.clientX - dragState.startX;
+    const dy = e.clientY - dragState.startY;
+    agentPanel.style.left = dragState.initL + dx + "px";
+    agentPanel.style.top = dragState.initT + dy + "px";
+});
+document.addEventListener("mouseup", ()=>{
+    if(dragState.isDrag){
+        dragState.isDrag = false;
+        agentPanel.classList.remove("dragging");
+    }
+});
+</script>
+</body>
+</html>
